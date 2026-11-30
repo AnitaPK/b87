@@ -43,7 +43,7 @@ async function login(req,res){
         const existingUser =  await User.findOne({email:email})
         console.log(existingUser)
         if(!existingUser){
-            return res.status(200).send({masg:"Requires correct values", success:false})
+            return res.status(200).send({msg:"Requires correct values", success:false})
         }
         const checkPassword = bcryptjs.compareSync(password, existingUser.password)
         console.log(checkPassword, "Check passoword")
@@ -116,12 +116,14 @@ async function getAllManagers(req,res){
 function updateProfile(req,res){
     try {
         
+
     } catch (error) {
         res.status(500).send({msg:"server Error"})
     }
 }
 function passwordUpdate(req,res){
     try {
+        
         
     } catch (error) {
         res.status(500).send({msg:"server Error"})

@@ -10,7 +10,7 @@ app.use(express.json())
 app.use(cors())
 
 app.use('/user', require('./routes/userRoute'))
-
+app.use('/project', require('./routes/projectRoute'))
 app.use("/upload", express.static(path.join(__dirname, "upload")));
 
 
