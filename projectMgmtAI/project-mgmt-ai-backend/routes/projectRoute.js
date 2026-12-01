@@ -19,7 +19,7 @@ router.get('/getProjectsByManager', auth, getProjectsByManager)
 router.get('/getMyProjects', auth, getMyProjects)
 router.get('/myProject/:id',auth, myProject)
 router.put('/editProject/:id',auth,editProject)
-router.patch('/projectStatusUpdate/;id', auth, projectStatusUpdate)
+router.put('/projectStatusUpdate/:id', auth, projectStatusUpdate)
 router.delete('/deleteProject/:id', auth, deleteProject)
 
 

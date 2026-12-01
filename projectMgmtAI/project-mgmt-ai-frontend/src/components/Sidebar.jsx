@@ -7,7 +7,8 @@ import {
     FaUser,
     FaUsers,
     FaUserTie,
-    FaSignOutAlt
+    FaSignOutAlt,
+    FaTasks
 } from "react-icons/fa";
 
 const Sidebar = () => {
@@ -49,10 +50,10 @@ const Sidebar = () => {
             icon: <FaUsers />,
             roles: ["admin", "manager"]
         },
-        {
+          {
             title: "My Projects",
             path: "/my-projects",
-            icon: <FaUsers />,
+            icon: <FaTasks />,
             roles: ["user"]
         }
     ];

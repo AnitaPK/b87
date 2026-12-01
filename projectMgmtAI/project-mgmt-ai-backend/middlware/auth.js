@@ -32,6 +32,13 @@ function manager(req,res, next){
     }
 }
 
+function adminOrManager (req,res, next){
+    if(req.user.role == 'admin' || req.user.role == 'manager'){
+        next()
+    }else{
+        res.status(400).send({msg:"You are not Manager"})
+    }
+}
 
 
-module.exports = {auth, admin, manager}
+module.exports = {auth, admin, manager, adminOrManager}

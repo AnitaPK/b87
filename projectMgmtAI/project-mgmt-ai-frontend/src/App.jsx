@@ -19,6 +19,9 @@ import {
 } from "./redux/authSlice";
 import Users from "./pages/Users";
 import Managers from "./pages/Managers";
+import Projects from "./components/Projects";
+import MyProjects from "./components/MyProjects";
+import ProjectDetails from "./components/ProjectDetails";
 
 function App() {
     const dispatch = useDispatch();
@@ -71,7 +74,9 @@ function App() {
                     <Route path="profile" element={<Profile />} />
                     <Route path="users" element={<Users />} />
                     <Route path="managers" element={<Managers />} />
-
+                    <Route path="projects" element={<Projects />} />
+                    <Route path="my-projects" element={<MyProjects />} />
+                    <Route path="project/:id" element={<ProjectDetails />} />
 
                     <Route
                         path="users"
