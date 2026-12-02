@@ -13,7 +13,7 @@ console.log(uploadPath,"uploadPath")
 const storage = multer.diskStorage({
     destination:(req,file,cb)=>{
         if (file.fieldname === "profileImage") {
-            cb(null, profilePath);
+            cb(null, uploadPath);
         } else if (file.fieldname === "descriptionPDF") {
             cb(null, taskPath);
         } else {
@@ -23,7 +23,7 @@ const storage = multer.diskStorage({
     filename:(req,file,cb)=>{
         const extension = path.extname(file.originalname).toLowerCase();
          const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
-        // console.log(uniqueName)
+        console.log(uniqueName)
         cb(null,uniqueName)
     }
 })

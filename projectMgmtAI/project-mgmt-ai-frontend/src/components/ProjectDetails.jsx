@@ -1,32 +1,24 @@
-
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { getProjectById, updateProjectStatus } from "../API/projectAPI";
+import ProjectTasks from "./ProjectTasks";
 import { toast } from "react-toastify";
-
-import {
-    getProjectById,
-    updateProjectStatus
-} from "../API/projectAPI";
 
 const ProjectDetails = () => {
     const { id } = useParams();
 
     const [project, setProject] = useState(null);
-    const [status, setStatus] = useState("");
     const [loading, setLoading] = useState(true);
 
     async function fetchProject() {
         try {
-            const response = await getProjectById(id);
+            setLoading(true);
 
-            if (response.data.success) {
-                setProject(response.data.project);
-                setStatus(response.data.project.status);
-            }
+            const res = await getProjectById(id);
+
+            setProject(res.data.project || res.data);
         } catch (error) {
-            toast.error(
-                error.response?.data?.msg || "Unable to fetch project"
-            );
+            toast.error("Failed to fetch project details");
         } finally {
             setLoading(false);
         }
@@ -36,94 +28,126 @@ const ProjectDetails = () => {
         fetchProject();
     }, [id]);
 
-    async function handleStatusUpdate() {
+    async function handleProjectStatus(status) {
         try {
-            const response = await updateProjectStatus(id, status);
+            await updateProjectStatus(id, status);
 
-            if (response.data.success) {
-                toast.success(response.data.msg);
-                fetchProject();
-            }
+            toast.success("Project status updated");
+
+            fetchProject();
         } catch (error) {
-            toast.error(
-                error.response?.data?.msg || "Unable to update status"
-            );
+            toast.error("Failed to update project status");
         }
     }
 
     if (loading) {
-        return <p>Loading project...</p>;
+        return (
+            <div className="text-center mt-5">
+                <div className="spinner-border text-primary"></div>
+            </div>
+        );
     }
 
     if (!project) {
-        return <div className="alert alert-danger">Project not found</div>;
+        return (
+            <div className="alert alert-danger">
+                Project not found
+            </div>
+        );
     }
 
     return (
-        <div className="container-fluid">
-            <div className="card shadow-sm border-0">
-                <div className="card-body p-4">
-                    <h2>{project.title}</h2>
+        <div className="container-fluid py-4">
+            {/* Project Details */}
+            <div className="card shadow-sm">
+                <div className="card-header">
+                    <h4 className="mb-0">Project Details</h4>
+                </div>
 
-                    <span className="badge bg-primary mb-3">
-                        {project.status}
-                    </span>
+                <div className="card-body">
+                    <h5>{project.title}</h5>
 
-                    <p>{project.description}</p>
+                    <p className="text-muted">
+                        {project.description}
+                    </p>
+
+                    <div className="row">
+                        <div className="col-md-4 mb-3">
+                            <strong>Start Date:</strong>
+                            <p>
+                                {project.startDate
+                                    ? new Date(
+                                          project.startDate
+                                      ).toLocaleDateString()
+                                    : "-"}
+                            </p>
+                        </div>
+
+                        <div className="col-md-4 mb-3">
+                            <strong>End Date:</strong>
+                            <p>
+                                {project.endDate
+                                    ? new Date(
+                                          project.endDate
+                                      ).toLocaleDateString()
+                                    : "-"}
+                            </p>
+                        </div>
+
+                        <div className="col-md-4 mb-3">
+                            <strong>Status:</strong>
+
+                            <select
+                                className="form-select"
+                                value={project.status}
+                                onChange={(e) =>
+                                    handleProjectStatus(
+                                        e.target.value
+                                    )
+                                }
+                            >
+                                <option value="pending">
+                                    Pending
+                                </option>
+
+                                <option value="in-progress">
+                                    In Progress
+                                </option>
+
+                                <option value="completed">
+                                    Completed
+                                </option>
+                            </select>
+                        </div>
+                    </div>
 
                     <hr />
 
-                    <p>
-                        <strong>Start Date:</strong>{" "}
-                        {new Date(project.startDate).toLocaleDateString()}
-                    </p>
+                    <strong>Project Members</strong>
 
-                    <p>
-                        <strong>End Date:</strong>{" "}
-                        {new Date(project.endDate).toLocaleDateString()}
-                    </p>
-
-                    <p>
-                        <strong>Created By:</strong>{" "}
-                        {project.createdBy?.name}
-                    </p>
-
-                    <h5 className="mt-4">Project Members</h5>
-
-                    <ul>
-                        {project.members?.map((member) => (
-                            <li key={member._id}>
-                                {member.name} - {member.email}
-                            </li>
-                        ))}
-                    </ul>
-
-                    <hr />
-
-                    <h5>Update Project Status</h5>
-
-                    <div className="d-flex gap-2">
-                        <select
-                            className="form-select"
-                            style={{ maxWidth: "250px" }}
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value)}
-                        >
-                            <option value="pending">Pending</option>
-                            <option value="in-progress">In Progress</option>
-                            <option value="completed">Completed</option>
-                        </select>
-
-                        <button
-                            className="btn btn-primary"
-                            onClick={handleStatusUpdate}
-                            disabled={status === project.status}
-                        >
-                            Update
-                        </button>
+                    <div className="mt-2">
+                        {project.members?.length > 0 ? (
+                            project.members.map((member) => (
+                                <span
+                                    key={member._id}
+                                    className="badge bg-secondary me-2 mb-2"
+                                >
+                                    {member.name}
+                                </span>
+                            ))
+                        ) : (
+                            <p className="text-muted">
+                                No members assigned
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>
+
+            {/* Separate Project Tasks Component */}
+            <ProjectTasks
+                project={project}
+            />
         </div>
     );
 };

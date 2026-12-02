@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 async function validateAssignedMembers(projectID, members) {
     if (typeof members === "string") {
     members = JSON.parse(members);
+    console.log("INVALIDATE members", typeof members)
 }
 
     if (!Array.isArray(members)) {
@@ -47,7 +48,7 @@ async function validateAssignedMembers(projectID, members) {
 async function createTask(req, res) {
     console.log("********")
     try {
-        const {
+        let {
             title,
             description,
             startDate,
@@ -85,19 +86,11 @@ async function createTask(req, res) {
             });
         }
         console.log("3")
+  members = req.body.members || [];
 
-//   members = req.body.members || [];
-
-// try {
-//     if (typeof members === "string") {
-//         members = JSON.parse(members);
-//     }
-// } catch {
-//     return res.status(400).send({
-//         msg: "Invalid members format",
-//         success: false
-//     });
-// }
+ if (typeof members === "string") {
+        members = JSON.parse(members);
+    }    
         console.log("4")
 
 const validation = await validateAssignedMembers(projectID, members);
@@ -125,10 +118,23 @@ if (!validation.valid) {
         const descriptionPDF = req.file
             ? `upload/task/${req.file.filename}`
             : "";
-            // console.log("descriptionPDF",descriptionPDF)
+            console.log("descriptionPDF",descriptionPDF)
+            console.log(req.file)
             console.log("-------6------------------------------------")
+    console.log("After 6------------ members", typeof members)
 
-
+        console.log({
+            title,
+            description,
+            startDate,
+            endDate,
+            priority: priority || "medium",
+            projectID,
+            members: members || [],
+            descriptionPDF,
+            createdBy: req.user.id,
+            updatedBy: req.user.id
+        })
         const task = await Task.create({
             title,
             description,
@@ -155,6 +161,7 @@ if (!validation.valid) {
         });
     }
 }
+
 async function getAllTask(req, res) {
     try {
         const tasks = await Task.find()
@@ -538,6 +545,64 @@ async function commentToTask(req, res) {
         });
     }
 }
+async function getTasksByProject(req, res) {
+    try {
+        const { projectID } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(projectID)) {
+            return res.status(400).send({
+                msg: "Invalid project ID",
+                success: false
+            });
+        }
+
+        const project = await Project.findById(projectID);
+
+        if (!project) {
+            return res.status(404).send({
+                msg: "Project not found",
+                success: false
+            });
+        }
+
+        const isAdmin = req.user.role === "admin";
+        const isCreator = String(project.createdBy) === req.user.id;
+        const isMember = project.members.some(
+            member => String(member) === req.user.id
+        );
+
+        if (!isAdmin && !isCreator && !isMember) {
+            return res.status(403).send({
+                msg: "You are not authorized to view these tasks",
+                success: false
+            });
+        }
+
+        const tasks = await Task.find({ projectID })
+            .populate("projectID", "title")
+            .populate("members", "name email")
+            .populate("createdBy", "name email")
+            .populate("updatedBy", "name email")
+            .sort({ createdAt: -1 });
+
+        const updatedTasks = tasks.map(task => ({
+            ...task.toObject(),
+            descriptionPDF: task.descriptionPDF
+                ? `http://localhost:7007/${task.descriptionPDF}`
+                : null
+        }));
+        res.status(200).send({
+            tasks:updatedTasks,
+            success: true
+        });
+
+    } catch (error) {
+        res.status(500).send({
+            msg: "Server Error",
+            success: false
+        });
+    }
+}
 module.exports = {
-    createTask, getAllTask, myTasks, getTaskByID, updateTask, deleteTask, statusUpdate, commentToTask
+    getTasksByProject, createTask, getAllTask, myTasks, getTaskByID, updateTask, deleteTask, statusUpdate, commentToTask
 }
